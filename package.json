@@ -1,0 +1,12 @@
+{
+  "name": "spuelstau",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Works out how many reusable cups an event needs, minute by minute.",
+  "scripts": {
+    "build": "node build_single.mjs",
+    "test": "node test/unit.mjs",
+    "test:browser": "node test/ui.mjs docs"
+  }
+}

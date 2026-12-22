@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-stcqm6BHS2x0FUAvjim0NSy1nBRhdzhxJ+Ete7+Nggg='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>SpülStau</title>
+<style>:root{--ink:#14252a;--soft:#56546b;--line:#cfcddc;--bg:#f8fbfb;--main:#1d4f91;--red:#b3202c;--redbg:#fde7e8;--yel:#fff0b8;--green:#17613b}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,"Segoe UI",Arial,sans-serif}
+[hidden]{display:none!important}
+#app{max-width:56rem;margin:0 auto;padding:1rem 1rem 4rem}
+header{display:flex;justify-content:space-between;align-items:center}
+.langs button{min-width:44px;min-height:44px;border:0;background:none;font:inherit;color:var(--soft);cursor:pointer}
+.langs button[aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px var(--main)}
+h1{font-size:clamp(1.7rem,5.5vw,2.6rem);line-height:1.15;letter-spacing:-.01em;margin:1.8rem 0 .8rem;max-width:20ch;text-wrap:balance}
+h2{font-size:1.45rem;line-height:1.3;margin:0 0 .8rem}
+h3{font-size:1.1rem;margin:2rem 0 .5rem}
+p{margin:0 0 .8rem;max-width:66ch}
+.soft{color:var(--soft);font-size:.93rem}
+.form{margin:2rem 0 0}
+textarea{display:block;width:100%;font:.93rem/1.6 ui-monospace,Consolas,monospace;padding:.8rem;border:2px solid #8a879e;border-radius:6px;background:#fff;color:var(--ink);tab-size:14;resize:vertical}
+.line{display:flex;flex-wrap:wrap;gap:.4rem 2rem;margin:.8rem 0}
+.line label{display:flex;align-items:center;gap:.5rem;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--main);flex:none}
+select{font:inherit;min-height:44px;padding:0 .5rem;border:2px solid #8a879e;border-radius:6px;background:#fff;color:var(--ink)}
+summary{min-height:44px;display:list-item;padding:.6rem 0;cursor:pointer;font-weight:600;color:var(--main)}
+.acts{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}
+.btn{min-height:48px;padding:.4rem 1.1rem;font:inherit;font-weight:600;border:2px solid var(--main);border-radius:6px;background:#fff;color:var(--main);cursor:pointer}
+.btn.main{background:var(--main);color:#fff;padding-inline:2rem}
+.btn.plain{border-color:transparent;background:none}
+:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+.err{color:var(--red);font-weight:600;margin:.6rem 0}
+.res{border-top:3px solid var(--ink);margin-top:2.5rem;padding-top:1.5rem}
+.verdict{padding:.9rem 1rem;border-radius:6px;outline-offset:3px}
+.verdict.high{background:var(--red);color:#fff}
+.verdict.warn{background:var(--yel)}
+.verdict.good{background:var(--green);color:#fff}
+.scroll{overflow-x:auto;margin:0 0 .6rem;background:#fff;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:.55rem .8rem;text-align:right;border-bottom:1px solid var(--line)}
+tr:last-child>*{border-bottom:0}
+th:first-child{text-align:left}
+thead th{color:var(--soft);font-size:.9rem}
+.sum>*{border-top:2px solid var(--ink);font-weight:700}
+td.high{background:var(--red);color:#fff;font-weight:700}
+td.warn{background:var(--yel);font-weight:700}
+td.new{background:#d6eef1;font-weight:700;white-space:nowrap}
+.list{list-style:none;padding:0;margin:1rem 0}
+.list li{padding:.6rem 0 .6rem 1.6rem;border-bottom:1px solid var(--line);position:relative;overflow-wrap:anywhere}
+.list li::before{content:"";position:absolute;left:0;top:1rem;width:.8rem;height:.8rem;background:#d9a400}
+.list li.high::before{background:var(--red);border-radius:50%}
+.how{display:block;color:var(--soft);font-variant-numeric:tabular-nums}
+.notes{padding-left:1.2rem;color:var(--soft)}
+@media print{
+@page{margin:15mm}
+body{background:#fff}
+.form,.acts,.langs,h1,.lead,#app>.soft{display:none}
+.res{border:0;margin:0}
+.scroll{overflow:visible}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.list li,tr{break-inside:avoid}
+}
+input[type=text]{font:inherit;width:100%;max-width:26rem;min-height:48px;padding:.4rem .8rem;border:2px solid #8a879e;border-radius:6px;background:#fff;color:var(--ink)}
+.two{display:grid;gap:1.2rem 2rem;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:1.4rem 0 0}
+legend{font-weight:700;padding:0}
+.opt{display:grid;grid-template-columns:22px 1fr;gap:.7rem;padding:.6rem 0;cursor:pointer;min-height:44px}
+.opt input{width:22px;height:22px;accent-color:var(--main);margin:.1rem 0 0}
+.opt span span{display:block;color:var(--soft);font-size:.93rem}
+.err ul{margin:0;padding-left:1.2rem}
+td.txt,th.txt{text-align:left}
+td,th{overflow-wrap:anywhere}
+.num{white-space:nowrap}
+.num small{color:var(--soft)}
+.down{color:var(--red);font-weight:700}
+.up{color:var(--green);font-weight:700}
+.print{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+td.none{color:var(--soft)}
+@media print{thead{display:table-header-group}}
+@media print{
+.setup,.err,#own,details:not([open]),#drawform{display:none!important}
+h2,h3{break-after:avoid}
+:focus-visible{outline:none}
+}
+.fields{display:grid;gap:.9rem 1.2rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));align-content:start}
+.field{display:flex;flex-direction:column;gap:.25rem}
+.field label{font-weight:600}
+.field span{display:flex;align-items:center;gap:.5rem;color:var(--soft)}
+.field input{width:7rem;flex:none}
+.field small{color:var(--soft)}
+.verdict.info{background:var(--main);color:#fff}
+.legend{list-style:none;display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;padding:0;margin:0 0 .5rem}
+.legend i,#tip i{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.45rem}
+.k0{background:#2a78d6}.k1{background:#eb6834}.k2{background:#1baf7a}
+.a0{fill:#2a78d6}.a1{fill:#eb6834}.a2{fill:#1baf7a}
+.gap{fill:none;stroke:#fff;stroke-width:2}
+.plot{position:relative;background:#fff;border:1px solid var(--line);border-radius:6px;touch-action:pan-y}
+.plot svg{display:block;width:100%;height:auto}
+.plot text{font-size:13px;fill:var(--soft);font-variant-numeric:tabular-nums}
+.grid{stroke:#e4e7ec;stroke-width:1}
+#cross{stroke:var(--ink);stroke-width:1.5}
+#cross[hidden]{display:none}
+#tip{position:absolute;top:8px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:.5rem .7rem;font-size:.88rem;pointer-events:none;box-shadow:0 2px 8px #0002}
+#tip span{display:block;white-space:nowrap}
+#risks,#ladder{max-width:none}
+.mine>*{background:#e4edf9;font-weight:700}
+.lim{margin-top:2rem}
+@media(max-width:700px){#tip{position:static;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}#tip span{white-space:normal}}
+@media print{.plot{break-inside:avoid}#tip,#cross{display:none!important}}
+textarea+.soft{margin-top:.6rem}
+#risks th,#risks td,#ladder th,#ladder td{overflow-wrap:normal}
+@media print{h3{margin-top:1.1rem}th,td{padding-block:.35rem}p{margin-bottom:.5rem}.lim{margin-top:1rem}}
+</style></head>
+<body><div id="app"></div><script type="module">
+// SpülStau core: how many reusable cups an event needs, minute by minute. Whole cups only, no estimates inside the model.
+// Order inside a minute: washed cups come back, dirty cups arrive, washing starts, drinks are served.
+const LIMITS = { minutes: 4 * 1440, perHour: 200000, blocks: 200 };
+const lines = s => String(s).replace(/^\ufeff/, '').split(/\r\n|\r|\n/).map((t, i) => ({ t, n: i + 1 })).filter(l => l.t.replace(/[;\t]/g, '').trim());
+// 1200, 1.200, 1,200 and 1 200 all mean 1200. Anything else, such as 1.5 or 12.00, is refused instead of guessed.
+function whole(s) { const x = String(s).trim().replace(/[\u00a0\u202f ]/g, ' '); return /^\d+$/.test(x) ? +x : /^\d{1,3}([. ,]\d{3})+$/.test(x) && new Set(x.replace(/\d/g, '')).size === 1 ? +x.replace(/\D/g, '') : null; }
+function clock(s) { const m = /^(\d{1,2})(?:[:.](\d{2}))?(?: ?(?:uhr|h))?$/i.exec(String(s).trim()); return m && +m[1] <= 24 && +(m[2] ?? 0) < 60 && !(+m[1] === 24 && +(m[2] ?? 0)) ? +m[1] * 60 + +(m[2] ?? 0) : null; }
+
+// Lines "time; drinks per hour" with an optional third value "washing per hour"; the last line is "time; end".
+function parsePlan(text) {
+  const errors = [], blocks = []; let day = 0, last = -1, end = null; const err = (n, t, x = '') => errors.push({ n, t, x });
+  for (const { t, n } of lines(text)) {
+    const c = t.split(/[;\t]/).map(x => x.trim()); while (c.length > 1 && !c.at(-1)) c.pop();
+    if (end !== null) { err(n, 'afterEnd'); break; }
+    const at = clock(c[0]); if (at === null) { err(n, 'time', c[0]); continue; }
+    let abs = at + day * 1440; if (last >= 0 && at % 1440 === last % 1440) { err(n, 'sameTime', c[0]); continue; }
+    while (abs <= last) { day++; abs = at + day * 1440; } last = abs;
+    if (/^(ende|end|schluss|stop)$/i.test(c[1] ?? '')) { if (c.length > 2) err(n, 'cols'); end = abs; continue; }
+    const d = whole(c[1] ?? ''), w = c[2] === undefined ? undefined : whole(c[2]);
+    if (d === null || d > LIMITS.perHour) { err(n, 'number', c[1] ?? ''); continue; } if (w === null || w > LIMITS.perHour) { err(n, 'number', c[2]); continue; }
+    if (c.length > 3) { err(n, 'cols'); continue; } blocks.push({ at: abs, perHour: d, wash: w });
+  }
+  if (!errors.length) { if (!blocks.length) err(0, 'none'); else if (end === null) err(0, 'noEnd'); else if (end - blocks[0].at > LIMITS.minutes) err(0, 'long'); else if (blocks.length > LIMITS.blocks) err(0, 'many'); else if (!blocks.some(b => b.perHour)) err(0, 'zero'); }
+  return errors.length ? { errors } : { blocks, start: blocks[0].at, end };
+}
+// p: { back: minutes until the cup is returned, share: percent returned, turn: minutes for washing until ready again, wash: cups per hour, more: extra demand in percent }
+// Fractions of a cup are carried on across sections, so splitting a section changes nothing. Demand is rounded up, washing down.
+function timeline(plan, p) {
+  const n = plan.end - plan.start, demand = new Array(n), cap = new Array(n); let d = 0, given = 0, w = 0, could = 0;
+  plan.blocks.forEach((b, i) => { const to = plan.blocks[i + 1]?.at ?? plan.end; for (let m = b.at - plan.start; m < to - plan.start; m++) { d += b.perHour * (100 + (p.more ?? 0)); const x = Math.ceil(d / 6000); demand[m] = x - given; given = x; w += b.wash ?? p.wash; const y = Math.floor(w / 60); cap[m] = y - could; could = y; } });
+  return { n, demand, cap };
+}
+// stock = null: unlimited cups; "need" is then the smallest stock that serves everything.
+// stop: the washing line stands still for 60 minutes from this minute on; cups already inside are ready 60 minutes later.
+function run({ n, demand, cap }, p, stock = null, keep = false, stop = null) {
+  const served = new Int32Array(n), ready = new Int32Array(n); let used = 0, back = 0, dirty = 0, clean = 0, washed = 0, need = 0, unmet = 0, first = -1, peakDirty = 0, peakAt = -1, needAt = 0, total = 0, got = 0; const log = keep ? [] : null;
+  for (let m = 0; m < n; m++) {
+    clean += ready[m];
+    if (m >= p.back) { total += served[m - p.back]; const r = Math.floor(total * p.share / 100); dirty += r - got; got = r; back = r; }
+    const w = stop !== null && m >= stop && m < stop + 60 ? 0 : Math.min(dirty, cap[m]); if (w) { let f = m + p.turn; if (stop !== null && m < stop && f >= stop) f += 60; if (f < n) ready[f] += w; dirty -= w; washed += w; }
+    const have = stock === null ? Infinity : stock - used + clean, s = Math.min(demand[m], have); served[m] = s; used += s;
+    if (s < demand[m]) { unmet += demand[m] - s; if (first < 0) first = m; }
+    if (used - clean > need) { need = used - clean; needAt = m; }
+    if (dirty > peakDirty) { peakDirty = dirty; peakAt = m; }
+    if (keep) log.push({ out: used - back, dirty: washed - clean + dirty, clean: stock === null ? 0 : stock - used + clean });
+  }
+  return { need, needAt, unmet, first, peakDirty, peakAt, washed, served: used, log };
+}
+const RISKS = ['more', 'later', 'fewer', 'outage'];
+function check(plan, p, stock) {
+  const base = timeline(plan, p), free = run(base, p), own = stock === null ? null : run(base, p, stock, true), log = own ?? run(base, p, free.need, true);
+  const total = base.demand.reduce((a, b) => a + b, 0), washes = base.cap.some(Boolean);
+  // one disturbance at a time
+  const need = q => run(timeline(plan, q), q).need, risks = [{ t: 'more', need: need({ ...p, more: 20 }) }, { t: 'later', need: need({ ...p, back: Math.ceil(p.back * 1.5) }) }, { t: 'fewer', need: need({ ...p, share: Math.max(0, p.share - 10) }) }];
+  if (washes) { let worst = free.need, at = 0; for (let s = 0; s < base.n; s++) { const x = run(base, p, null, false, s).need; if (x > worst) { worst = x; at = s; } } risks.push({ t: 'outage', need: worst, at }); }
+  const safe = Math.max(free.need, ...risks.map(r => r.need));
+  // the same event with a slower or faster washing line
+  const ladder = p.wash && !plan.blocks.some(b => b.wash !== undefined) ? [0, 50, 75, 100, 125, 150, 200].map(x => { const w = Math.round(p.wash * x / 100), q = { ...p, wash: w }; return { wash: w, need: need(q), now: x === 100 }; }) : null;
+  return { total, need: free.need, needAt: free.needAt, free, own, log: log.log, risks, safe, ladder, washes, lost: total - Math.floor(total * p.share / 100) };
+}
+
+
+const T = {
+de: { tag: 'Wie viele Mehrwegbecher braucht Ihre Veranstaltung?', lead: 'Becher sind beim Gast, stehen schmutzig in der Kiste oder laufen durch die Spülmaschine. SpülStau rechnet Minute für Minute aus, wie viele Sie wirklich brauchen und wann sie knapp werden.', off: 'SpülStau rechnet auf diesem Gerät. Es wird nichts gesendet oder gespeichert.',
+ plan: 'Ablauf', planD: 'Eine Zeile pro Abschnitt: Beginn; Getränke pro Stunde. Letzte Zeile: Uhrzeit; Ende. Kurze Spitzen wie eine Halbzeitpause als eigene Zeile eintragen. Ist eine Uhrzeit früher als die in der Zeile davor, zählt sie zum nächsten Tag.', third: 'Läuft die Spülanlage nicht durchgehend gleich, schreiben Sie als dritten Wert die Becher pro Stunde dazu, zum Beispiel 23:00; 200; 0. Schon begonnene Spülgänge werden dann noch fertig.',
+ f: { back: ['Becher kommt zurück nach', 'Minuten'], share: ['Davon kommen zurück', 'Prozent'], wash: ['Spülanlage schafft', 'Becher pro Stunde'], turn: ['Vom Spülbeginn bis zur Theke', 'Minuten'], stock: ['Vorhandene Becher (freiwillig)', 'Stück'], rent: ['Miete pro Becher (freiwillig)', 'Euro'], fee: ['Spülanlage für die Veranstaltung (freiwillig)', 'Euro'] },
+ washD: 'Ohne Spülen vor Ort: 0 eintragen.', go: 'Berechnen', sample: 'Beispiel', clear: 'Leeren', line: n => `Zeile ${n}: `,
+ e: { none: () => 'Bitte den Ablauf eintragen.', noEnd: () => 'Die letzte Zeile fehlt, zum Beispiel „23:00; Ende“.', afterEnd: () => 'Nach dem Ende steht noch eine Zeile.', time: x => `„${x}“ ist keine Uhrzeit. Bitte so schreiben: 18:00.`, number: x => x ? `„${x}“ ist keine ganze Zahl bis ${LIMITS.perHour}.` : 'Die Zahl der Getränke pro Stunde fehlt.', sameTime: x => `${x} steht zweimal hintereinander.`, cols: () => 'Diese Zeile hat zu viele Werte.', long: () => 'Die Veranstaltung darf höchstens 4 Tage dauern.', many: () => `Höchstens ${LIMITS.blocks} Zeilen.`, zero: () => 'Es werden nirgends Getränke ausgegeben.' },
+ bad: (f, a, b) => `${f}: Bitte eine ganze Zahl von ${a} bis ${b} eintragen.`, badMoney: f => `${f}: Bitte einen Betrag wie 0,15 eintragen.`,
+ head: n => `Mindestens ${n} Becher`, headS: n => `Empfohlen: ${n}`, need: (n, at) => `Rechnerisch reichen ${n} Becher gerade so, wenn alles nach Plan läuft. Am engsten wird es um ${at}.`, safe: n => `Mit ${n} Bechern überstehen Sie auch jede einzelne Störung aus der Tabelle unten, aber nicht mehrere zugleich.`,
+ short: (h, at, n) => `${h} Becher reichen nicht: Ab ${at} fehlen sie, insgesamt ${n}-mal`, enough: h => `${h} Becher reichen nach Plan, aber nicht bei jeder Störung`, plenty: h => `${h} Becher reichen, auch bei jeder einzelnen Störung`,
+ queue: (n, at) => `Der größte Stau vor der Spüle: ${n} schmutzige Becher um ${at}.`, lost: n => `Voraussichtlich kommen ${n} Becher nicht zurück.`, total: (n, d) => `Dauer: ${d}. Getränke insgesamt: ${n}.`, dur: (h, m) => `${h} Std.${m ? ` ${m} Min.` : ''}`, own: 'Spülanlage: Werte aus dem Ablauf', part: 'außer in Abschnitten mit eigenem Wert',
+ chart: h => `Wo sind die ${h} Becher?`, s: ['Beim Gast', 'Schmutzig oder in der Spülanlage', 'Sauber an der Theke'], chartT: 'Werte als Tabelle', time: 'Uhrzeit',
+ risks: 'Was passiert, wenn etwas schiefgeht?', r: { plan: 'Nach Plan', more: '20 % mehr Getränke', later: 'Becher kommen 50 % später zurück', fewer: 'Rückgabe 10 Prozentpunkte niedriger', outage: at => at ? `Spülanlage fällt eine Stunde aus, ungünstigster Beginn ${at}` : 'Spülanlage fällt eine Stunde aus' }, needs: 'Becher nötig',
+ ladder: 'Lohnt sich eine stärkere Spülanlage?', per: 'Becher pro Stunde', now: 'Ihre Angabe', none: 'Kein Spülen', cost: 'Kostenvergleich nach Plan', costW: (n, a) => `Mit Spülen vor Ort: ${n} Becher, ${a}.`, costN: (n, a) => `Ohne Spülen vor Ort: ${n} Becher, ${a}.`, costD: 'Nur Miete und Spülanlage. Personal, Strom, Wasser, Transport, Pfand und verlorene Becher sind nicht enthalten.',
+ lim: 'Die Rechnung nimmt an, dass alle Theken sich die sauberen Becher teilen, dass jeder Becher gleich lange beim Gast bleibt und dass sich verlorene Becher gleichmäßig verteilen. In Wirklichkeit schwankt das. Rechnen Sie deshalb nicht mit dem kleinsten Wert. Bei mehreren Theken bitte jede einzeln rechnen oder mehr Reserve einplanen. Messen Sie Rückgabe- und Spülzeit am besten bei einer früheren Veranstaltung. SpülStau ist am Computer geprüft, aber noch bei keiner echten Veranstaltung erprobt.', print: 'Bericht drucken' },
+en: { tag: 'How many reusable cups does your event need?', lead: 'Cups are with guests, waiting dirty in a crate, or going through the dishwasher. SpülStau works out minute by minute how many you really need and when they run short.', off: 'SpülStau calculates on this device. Nothing is sent or saved.',
+ plan: 'Schedule', planD: 'One line per section: start; drinks per hour. Last line: time; end. Enter short peaks such as half-time as their own line. A time earlier than the one in the line before counts as the next day.', third: 'If the washing line does not run at the same speed all the time, add its cups per hour as a third value, for example 23:00; 200; 0. Washing already under way is still finished.',
+ f: { back: ['A cup comes back after', 'minutes'], share: ['Of these, returned', 'percent'], wash: ['Washing line handles', 'cups per hour'], turn: ['From start of washing to the bar', 'minutes'], stock: ['Cups you have (optional)', 'cups'], rent: ['Rent per cup (optional)', 'euros'], fee: ['Washing line for the event (optional)', 'euros'] },
+ washD: 'If you do not wash on site, enter 0.', go: 'Calculate', sample: 'Example', clear: 'Clear', line: n => `Line ${n}: `,
+ e: { none: () => 'Please enter the schedule.', noEnd: () => 'The last line is missing, for example “23:00; end”.', afterEnd: () => 'There is another line after the end.', time: x => `“${x}” is not a time. Please write it like 18:00.`, number: x => x ? `“${x}” is not a whole number up to ${LIMITS.perHour}.` : 'The number of drinks per hour is missing.', sameTime: x => `${x} appears twice in a row.`, cols: () => 'This line has too many values.', long: () => 'The event can last at most 4 days.', many: () => `At most ${LIMITS.blocks} lines.`, zero: () => 'No drinks are served at any time.' },
+ bad: (f, a, b) => `${f}: please enter a whole number from ${a} to ${b}.`, badMoney: f => `${f}: please enter an amount such as 0.15.`,
+ head: n => `At least ${n} cups`, headS: n => `Recommended: ${n}`, need: (n, at) => `On paper ${n} cups are just enough if everything goes to plan. The tightest moment is ${at}.`, safe: n => `With ${n} cups you also get through any single disruption in the table below, but not several at once.`,
+ short: (h, at, n) => `${h} cups are not enough: they run out at ${at}, ${n} times in total`, enough: h => `${h} cups are enough on plan, but not for every disruption`, plenty: h => `${h} cups are enough, even with any single disruption`,
+ queue: (n, at) => `Longest queue at the washing line: ${n} dirty cups at ${at}.`, lost: n => `About ${n} cups will probably not come back.`, total: (n, d) => `Duration: ${d}. Drinks in total: ${n}.`, dur: (h, m) => `${h} h${m ? ` ${m} min` : ''}`, own: 'Washing line: values from the schedule', part: 'except in sections with their own value',
+ chart: h => `Where are the ${h} cups?`, s: ['With guests', 'Dirty or being washed', 'Clean at the bar'], chartT: 'Values as a table', time: 'Time',
+ risks: 'What if something goes wrong?', r: { plan: 'As planned', more: '20 % more drinks', later: 'Cups come back 50 % later', fewer: 'Return rate 10 percentage points lower', outage: at => at ? `Washing line fails for an hour, worst start ${at}` : 'Washing line fails for an hour' }, needs: 'Cups needed',
+ ladder: 'Is a faster washing line worth it?', per: 'Cups per hour', now: 'your figure', none: 'No washing', cost: 'Cost comparison, as planned', costW: (n, a) => `Washing on site: ${n} cups, ${a}.`, costN: (n, a) => `No washing on site: ${n} cups, ${a}.`, costD: 'Rent and washing line only. Staff, power, water, transport, deposits and lost cups are not included.',
+ lim: 'The calculation assumes that all bars share the clean cups, that every cup stays with a guest for the same time, and that losses are spread evenly. In reality this varies, so do not rely on the smallest figure. With several bars, calculate each one separately or plan a larger reserve. Return and washing times are best measured at an earlier event. SpülStau has been checked by computer, but not yet at a real event.', print: 'Print report' } };
+const SAMPLE = { plan: ['18:00; 400', '20:00; 900', '20:45; 2400', '21:00; 900', '22:00; 500'], back: '40', share: '92', wash: '600', turn: '15', stock: '1100', rent: '0,12', fee: '350' };
+const KEYS = ['back', 'share', 'wash', 'turn', 'stock', 'rent', 'fee'], RANGE = { back: [1, 600], share: [0, 100], wash: [0, LIMITS.perHour], turn: [1, 600], stock: [0, 1000000] };
+const app = document.getElementById('app'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), $ = s => app.querySelector(s);
+const S = { lang: (navigator.language || 'de').startsWith('de') ? 'de' : 'en', plan: '', back: '', share: '', wash: '', turn: '', stock: '', rent: '', fee: '', errs: [], focus: '', res: null };
+const loc = () => S.lang === 'de' ? 'de-DE' : 'en-GB', nf = x => new Intl.NumberFormat(loc()).format(x), eur = x => new Intl.NumberFormat(loc(), { style: 'currency', currency: 'EUR' }).format(x);
+// 1.200 and 1,200 mean 1200; 1.200,50 means 1200.50; 0,125 stays a decimal
+const money = s => { const x = s.trim().replace(/ ?€$/, ''); if (/^[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$/.test(x)) return +x.replace(/\D/g, ''); const m = /^(\d{1,3}(?:\.\d{3})+),(\d{1,2})$/.exec(x) ?? /^(\d{1,3}(?:,\d{3})+)\.(\d{1,2})$/.exec(x); if (m) return +(m[1].replace(/\D/g, '') + '.' + m[2]); return /^\d{1,7}([.,]\d{1,3})?$/.test(x) ? +x.replace(',', '.') : null; };
+const clockAt = (abs, days) => `${String(Math.floor(abs / 60) % 24).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}${days && abs >= 1440 ? (S.lang === 'de' ? ` (Tag ${Math.floor(abs / 1440) + 1})` : ` (day ${Math.floor(abs / 1440) + 1})`) : ''}`;
+
+function calc() {
+  const t = T[S.lang], plan = parsePlan(S.plan), v = {}; S.res = null; S.errs = (plan.errors ?? []).slice(0, 6).map(e => (e.n ? t.line(e.n) : '') + t.e[e.t](e.x)); S.focus = S.errs.length ? 'plan' : '';
+  for (const k of KEYS) { const opt = ['stock', 'rent', 'fee'].includes(k), raw = S[k].trim(); if (opt && !raw) { v[k] = null; continue; } const n = RANGE[k] ? whole(raw) : money(raw), [a, b] = RANGE[k] ?? [0, 1e7]; if (n === null || n < a || n > b) { S.errs.push(RANGE[k] ? t.bad(t.f[k][0], a, nf(b)) : t.badMoney(t.f[k][0])); S.focus ||= k; } v[k] = n; }
+  if (!S.errs.length) { const p = { back: v.back, share: v.share, wash: v.wash, turn: v.turn }; const c = check(plan, p, v.stock); S.res = { plan, p, v, c, noWash: c.washes && v.rent !== null ? check({ ...plan, blocks: plan.blocks.map(b => ({ ...b, wash: undefined })) }, { ...p, wash: 0 }, null).need : null }; }
+  render(); $(S.errs.length ? '#' + S.focus : '#verdict').focus();
+}
+const at = m => clockAt(S.res.plan.start + m, S.res.plan.end > 1440);
+function points() { const { c } = S.res, n = c.log.length, step = Math.max(1, Math.ceil(n / 400)), out = []; for (let m = 0; m < n; m += step) out.push(m); if (out.at(-1) !== n - 1) out.push(n - 1); return out; }
+const wide = () => innerWidth < 700 ? 360 : 720;
+function chart(t, stock) {
+  const { c, plan } = S.res, W = wide(), H = 260, L = 56, B = 26, P = 10, n = c.log.length, x = m => L + (W - L - P) * (n < 2 ? 0 : m / (n - 1)), top = Math.max(stock, 1), y = v => P + (H - B - P) * (1 - v / top), pts = points(), get = m => { const q = c.log[m]; return [q.out, q.out + q.dirty, q.out + q.dirty + q.clean]; };
+  const area = (i) => 'M' + pts.map(m => `${x(m).toFixed(1)} ${y(get(m)[i]).toFixed(1)}`).join('L') + 'L' + [...pts].reverse().map(m => `${x(m).toFixed(1)} ${y(i ? get(m)[i - 1] : 0).toFixed(1)}`).join('L') + 'Z', edge = i => 'M' + pts.map(m => `${x(m).toFixed(1)} ${y(get(m)[i]).toFixed(1)}`).join('L');
+  const tick = [1, 2, 5].flatMap(k => [1, 10, 100, 1000, 10000, 100000].map(p => k * p)).sort((a, b) => a - b).find(k => top / k <= 5) ?? top, ys = []; for (let v = 0; v <= top; v += tick) ys.push(v);
+  const hours = Math.ceil(n / 60), hs = [1, 2, 3, 6, 12, 24].find(k => hours / k <= (W < 700 ? 4 : 8)) ?? 24, xs = []; for (let a = Math.ceil(plan.start / 60) * 60; a <= plan.start + n - 1; a += 60) if ((a / 60) % hs === 0) xs.push(a - plan.start);
+  return `<ul class="legend">${t.s.map((s, i) => `<li><i class="k${i}"></i>${s}</li>`).join('')}</ul><div class="plot"><svg viewBox="0 0 ${W} ${H}" id="chart" role="img" aria-label="${esc(t.chart(nf(stock)))}">${ys.map(v => `<line class="grid" x1="${L}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${nf(v)}</text>`).join('')}
+${[0, 1, 2].map(i => `<path class="a${i}" d="${area(i)}"/>`).join('')}${[0, 1].map(i => `<path class="gap" d="${edge(i)}"/>`).join('')}${xs.map(m => `<text x="${x(m)}" y="${H - 6}" text-anchor="${m === 0 ? 'start' : m > n - 20 ? 'end' : 'middle'}">${clockAt(plan.start + m)}</text>`).join('')}<line id="cross" y1="${P}" y2="${H - B}" x1="0" x2="0" hidden/></svg><div id="tip" hidden></div></div>
+<details><summary>${t.chartT}</summary><div class="scroll" tabindex="0"><table id="values"><thead><tr><th>${t.time}</th>${t.s.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: Math.ceil(n / 30) }, (_, i) => i * 30).map(m => `<tr><th>${at(m)}</th><td>${nf(c.log[m].out)}</td><td>${nf(c.log[m].dirty)}</td><td>${nf(c.log[m].clean)}</td></tr>`).join('')}</tbody></table></div></details>`;
+}
+function result(t) {
+  const { c, v, p, noWash } = S.res, h = v.stock, used = h ?? c.need, src = c.own ?? c.free;
+  const [cls, head] = h === null ? ['info', `${t.head(nf(c.need))}. ${t.headS(nf(c.safe))}`] : c.own.unmet ? ['high', t.short(nf(h), at(c.own.first), nf(c.own.unmet))] : h < c.safe ? ['warn', t.enough(nf(h))] : ['good', t.plenty(nf(h))];
+  const row = (l, n, on) => `<tr class="${on ? 'sum' : ''}"><th>${l}</th><td class="${h !== null && n > h ? 'high' : ''}">${nf(n)}</td></tr>`;
+  return `<section class="res"><h2 id="verdict" class="verdict ${cls}" tabindex="-1">${head}</h2><p>${t.need(nf(c.need), at(c.needAt))} ${t.safe(nf(c.safe))}</p>
+<p>${t.total(nf(c.total), t.dur(Math.floor(c.log.length / 60), c.log.length % 60))} ${c.lost ? t.lost(nf(c.lost)) : ''} ${c.washes && src.peakDirty > 0 ? t.queue(nf(src.peakDirty), at(src.peakAt)) : ''}</p>
+<p class="soft">${t.f.back[0]} ${nf(p.back)} ${t.f.back[1]}. ${t.f.share[0]}: ${p.share} ${t.f.share[1]}. ${S.res.plan.blocks.every(b => b.wash !== undefined) ? t.own : `${t.f.wash[0]} ${nf(p.wash)} ${t.f.wash[1]}${S.res.plan.blocks.some(b => b.wash !== undefined) ? ', ' + t.part : ''}`}. ${t.f.turn[0]}: ${nf(p.turn)} ${t.f.turn[1]}.</p>
+<h3>${t.chart(nf(used))}</h3>${chart(t, used)}
+<h3>${t.risks}</h3><div class="scroll"><table id="risks"><thead><tr><th></th><th>${t.needs}</th></tr></thead><tbody>${row(t.r.plan, c.need)}${c.risks.map(r => row(r.t === 'outage' ? t.r.outage(r.at !== undefined && r.need > c.need ? at(r.at) : '') : t.r[r.t], r.need)).join('')}</tbody></table></div>
+${c.ladder ? `<h3>${t.ladder}</h3><div class="scroll"><table id="ladder"><thead><tr><th>${t.per}</th><th>${t.needs}</th></tr></thead><tbody>${c.ladder.map(l => `<tr class="${l.now ? 'mine' : ''}"><th>${l.wash ? nf(l.wash) : t.none}${l.now ? ` (${t.now})` : ''}</th><td>${nf(l.need)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+${noWash !== null && v.fee !== null ? `<h3>${t.cost}</h3><p id="cost">${t.costW(nf(c.need), eur(c.need * v.rent + v.fee))}<br>${t.costN(nf(noWash), eur(noWash * v.rent))}</p><p class="soft">${t.f.rent[0].replace(/ \(.*/, '')}: ${new Intl.NumberFormat(loc(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 3 }).format(v.rent)}. ${t.f.fee[0].replace(/ \(.*/, '')}: ${eur(v.fee)}. ${t.costD}</p>` : ''}
+<p class="soft lim">${t.lim}</p><div class="acts"><button class="btn" id="print">${t.print}</button></div></section>`;
+}
+function render() {
+  const t = T[S.lang]; document.documentElement.lang = S.lang; document.title = 'SpülStau: ' + t.tag;
+  const field = k => `<div class="field"><label for="${k}">${t.f[k][0]}</label><span><input type="text" inputmode="decimal" id="${k}" value="${esc(S[k])}" autocomplete="off" ${k === 'wash' ? 'aria-describedby="hw"' : ''}> ${t.f[k][1]}</span>${k === 'wash' ? `<small id="hw">${t.washD}</small>` : ''}</div>`;
+  app.innerHTML = `<header><b>SpülStau</b><div class="langs">${['de', 'en'].map(l => `<button data-lang="${l}" aria-pressed="${l === S.lang}">${l.toUpperCase()}</button>`).join('')}</div></header>
+<h1>${t.tag}</h1><p class="lead">${t.lead}</p><p class="soft">${t.off}</p>
+<section class="form"><div class="two"><div><label for="plan"><b>${t.plan}</b></label><p class="soft" id="h1">${t.planD}</p><textarea id="plan" rows="8" spellcheck="false" aria-describedby="h1 h2">${esc(S.plan)}</textarea><p class="soft" id="h2">${t.third}</p></div><div class="fields">${KEYS.map(field).join('')}</div></div>
+<div class="err" role="alert" ${S.errs.length ? '' : 'hidden'}><ul>${S.errs.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>
+<div class="acts"><button class="btn main" id="go">${t.go}</button><button class="btn" id="sample">${t.sample}</button><button class="btn plain" id="clear">${t.clear}</button></div></section>${S.res ? result(t) : ''}`;
+}
+app.addEventListener('input', e => { if (e.target.id in S) { S[e.target.id] = e.target.value; if (S.res) { S.res = null; $('.res')?.remove(); } } });
+app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') calc(); });
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.lang) { S.lang = b.dataset.lang; S.errs = []; render(); $(`[data-lang=${S.lang}]`).focus(); }
+  else if (b.id === 'go') calc();
+  else if (b.id === 'sample') { Object.assign(S, SAMPLE, { plan: [...SAMPLE.plan, S.lang === 'de' ? '23:30; Ende' : '23:30; end'].join('\n'), rent: S.lang === 'de' ? '0,12' : '0.12' }); calc(); }
+  else if (b.id === 'clear') { Object.assign(S, { plan: '', errs: [], res: null }); KEYS.forEach(k => { S[k] = ''; }); render(); $('#plan').focus(); }
+  else if (b.id === 'print') print();
+});
+function hover(e) {
+  const svg = e.target.closest?.('#chart'), tip = $('#tip'), cross = $('#cross'); if (!tip) return; if (!svg) { tip.hidden = true; cross.setAttribute('hidden', ''); return; }
+  const r = svg.getBoundingClientRect(), n = S.res.c.log.length, W = svg.viewBox.baseVal.width, vx = (e.clientX - r.left) / r.width * W, m = Math.max(0, Math.min(n - 1, Math.round((vx - 56) / (W - 66) * (n - 1)))), q = S.res.c.log[m], t = T[S.lang], cx = 56 + (W - 66) * (n < 2 ? 0 : m / (n - 1));
+  cross.removeAttribute('hidden'); cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); tip.hidden = false; tip.innerHTML = `<b>${at(m)}</b>${[q.out, q.dirty, q.clean].map((v, i) => `<span><i class="k${i}"></i>${t.s[i]}: ${nf(v)}</span>`).join('')}`;
+  const left = cx / W * r.width; tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, left + (left > r.width / 2 ? -tip.offsetWidth - 10 : 10))) + 'px';
+}
+app.addEventListener('pointermove', hover); app.addEventListener('pointerdown', hover);
+render();
+</script></body></html>
